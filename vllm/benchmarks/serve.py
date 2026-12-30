@@ -1050,13 +1050,17 @@ async def benchmark(
             )
             if warmup_pbar is not None:
                 warmup_pbar.reset()
-            await asyncio.gather(
+            warmup_outputs = await asyncio.gather(
                 *(warmup_limited_request_func(salted=False) for _ in range(num_warmups))
             )
 
         if warmup_pbar is not None:
             warmup_pbar.close()
-        print("Warmup run completed.")
+        succeeded = sum(output.success for output in warmup_outputs)
+        if succeeded < num_warmups:
+            print(f"WARNING: {succeeded}/{num_warmups} warmup requests succeeded.")
+        else:
+            print("Warmup run completed.")
 
     print("Starting main benchmark run...")
 
@@ -1934,7 +1938,8 @@ def add_cli_args(parser: FlexibleArgumentParser):
         help="Number of warmup requests. Each resends the first request with a "
         "unique cache_salt, so warmups do not prime the prefix cache for the "
         "run; if none succeeds and the server rejects any (HTTP 400 or 422), "
-        "they are retried without it.",
+        "they are retried without it. If any warmups still fail, the benchmark "
+        "reports how many succeeded and continues.",
     )
     parser.add_argument(
         "--profile",

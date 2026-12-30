@@ -94,7 +94,8 @@ def test_rejected_cache_salt_falls_back_despite_transient_error():
     assert salted == [True, False, True, True, False, False, False]
 
 
-def test_rejected_cache_salt_falls_back_to_unsalted():
+def test_rejected_cache_salt_falls_back_to_unsalted(capsys):
     salted = asyncio.run(_salted_requests(lambda _, has_salt: 400 if has_salt else 200))
     # ready check (400) + unsalted, 2 warmups (400) + 2 unsalted, measured request
     assert salted == [True, False, True, True, False, False, False]
+    assert "Warmup run completed." in capsys.readouterr().out

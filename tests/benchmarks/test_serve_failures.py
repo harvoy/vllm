@@ -69,4 +69,6 @@ async def test_measured_failures_by_status(
     assert saved["completed"] == 1
     assert saved["failed_by_status"] == {"429": 2, "503": 1, "unknown": 1}
     assert "errors" not in saved
-    assert "429=2, 503=1, unknown=1" in capsys.readouterr().out
+    stdout = capsys.readouterr().out
+    assert "0/1 warmup requests succeeded" in stdout
+    assert "429=2, 503=1, unknown=1" in stdout
